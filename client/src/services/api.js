@@ -22,14 +22,14 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Fallback to localStorage-backed demo mode ONLY when no backend API is hosted (non-JSON 404 or network error)
+// Fallback to localStorage-backed demo mode ONLY when no backend API is hosted (non-Express 404 or network error)
 API.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const contentType = String(error.response?.headers?.['content-type'] || '');
+    const isExpressMessage = typeof error.response?.data?.message === 'string';
     const noBackendHosted =
       !import.meta.env.VITE_API_BASE_URL &&
-      (!error.response || (error.response.status === 404 && !contentType.includes('application/json')));
+      (!error.response || (error.response.status === 404 && !isExpressMessage));
 
     if (noBackendHosted && error.config?.url?.includes('/api/')) {
       return handleDemoRequest(error.config);
