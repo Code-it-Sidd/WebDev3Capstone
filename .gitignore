@@ -1,0 +1,27 @@
+# Node dependencies
+node_modules/
+dist/
+build/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local evaluation reports & viva prep (do not push)
+VIVA_PREPARATION_GUIDE.md
+PROJECT_DOCUMENTATION.md
+UI_UPGRADE_AND_TOOLS_DOCUMENTATION.md
+*.pdf
+*.docx
