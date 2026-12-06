@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Filter, SlidersHorizontal, ArrowUpDown, X, Search } from 'lucide-react';
 import API from '../services/api';
 import ProductCard from '../components/ProductCard';
+import { DEMO_CATEGORIES, filterDemoProducts } from '../data/demoCatalog';
 
 const ShopPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -30,9 +31,10 @@ const ShopPage = () => {
     const fetchCategories = async () => {
       try {
         const { data } = await API.get('/api/categories');
-        setCategories(data);
+        setCategories(Array.isArray(data) ? data : DEMO_CATEGORIES);
       } catch (err) {
-        console.error('Failed to load categories', err);
+        console.error('Failed to load categories, using demo categories:', err);
+        setCategories(DEMO_CATEGORIES);
       }
     };
     fetchCategories();
@@ -53,11 +55,22 @@ const ShopPage = () => {
         queryParams.set('limit', 12);
 
         const { data } = await API.get(`/api/products?${queryParams.toString()}`);
-        setProducts(data.products);
-        setPages(data.pages);
-        setTotalProducts(data.totalProducts);
+        if (data && Array.isArray(data.products)) {
+          setProducts(data.products);
+          setPages(data.pages || 1);
+          setTotalProducts(data.totalProducts ?? data.products.length);
+        } else {
+          const fallback = filterDemoProducts({ keyword, category, sort, minPrice, maxPrice });
+          setProducts(fallback);
+          setPages(1);
+          setTotalProducts(fallback.length);
+        }
       } catch (err) {
-        console.error('Failed to load products', err);
+        console.error('Failed to load products, using demo catalog:', err);
+        const fallback = filterDemoProducts({ keyword, category, sort, minPrice, maxPrice });
+        setProducts(fallback);
+        setPages(1);
+        setTotalProducts(fallback.length);
       } finally {
         setLoading(false);
       }

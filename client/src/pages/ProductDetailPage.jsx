@@ -14,6 +14,7 @@ import {
 import API from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { DEMO_PRODUCTS } from '../data/demoCatalog';
 
 const ProductDetailPage = () => {
   const { id } = useParams();
@@ -30,23 +31,34 @@ const ProductDetailPage = () => {
   const [toastMessage, setToastMessage] = useState('');
 
   useEffect(() => {
+    const applyProduct = (item) => {
+      setProduct(item);
+      if (item?.variants && item.variants.length > 0) {
+        const initial = {};
+        item.variants.forEach((v) => {
+          if (v.options && v.options.length > 0) {
+            initial[v.name] = v.options[0];
+          }
+        });
+        setSelectedVariants(initial);
+      }
+    };
+
     const fetchProduct = async () => {
       setLoading(true);
       try {
         const { data } = await API.get(`/api/products/${id}`);
-        setProduct(data);
-        // Default first option for each variant
-        if (data.variants && data.variants.length > 0) {
-          const initial = {};
-          data.variants.forEach((v) => {
-            if (v.options && v.options.length > 0) {
-              initial[v.name] = v.options[0];
-            }
-          });
-          setSelectedVariants(initial);
+        if (data && data._id) {
+          applyProduct(data);
+        } else {
+          const fallback = DEMO_PRODUCTS.find((p) => p._id === id || p.slug === id);
+          if (fallback) applyProduct(fallback);
+          else setError('Product not found');
         }
       } catch (err) {
-        setError(err.response?.data?.message || 'Product not found');
+        const fallback = DEMO_PRODUCTS.find((p) => p._id === id || p.slug === id);
+        if (fallback) applyProduct(fallback);
+        else setError(err.response?.data?.message || 'Product not found');
       } finally {
         setLoading(false);
       }

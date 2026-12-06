@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, TrendingUp, Zap } from 'lucide-react';
 import API from '../services/api';
 import ProductCard from '../components/ProductCard';
+import { DEMO_CATEGORIES, DEMO_PRODUCTS } from '../data/demoCatalog';
 
 const HomePage = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -17,10 +18,14 @@ const HomePage = () => {
           API.get('/api/products/featured'),
           API.get('/api/categories'),
         ]);
-        setFeaturedProducts(prodRes.data);
-        setCategories(catRes.data);
+        const validProds = Array.isArray(prodRes.data) ? prodRes.data : DEMO_PRODUCTS.filter((p) => p.isFeatured);
+        const validCats = Array.isArray(catRes.data) ? catRes.data : DEMO_CATEGORIES;
+        setFeaturedProducts(validProds);
+        setCategories(validCats);
       } catch (err) {
-        console.error('Error loading home data:', err);
+        console.error('Error loading home data, using demo catalog:', err);
+        setFeaturedProducts(DEMO_PRODUCTS.filter((p) => p.isFeatured));
+        setCategories(DEMO_CATEGORIES);
       } finally {
         setLoading(false);
       }
